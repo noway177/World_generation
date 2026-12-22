@@ -47,7 +47,14 @@ export function registry(s: Stage, poses: Pose[]) {
       'angle in radians from +Z toward +X. incidence in degrees relative to road. Gauge axis to axis.',
     id: '0 background. One row per instance. Polygon rings implicitly closed. RLE = [row,x_start,length], row 0 at top.',
     config: w.config,
-    flight: s.flightPlan ?? { source: 'import' },
+    flight: s.flightPlan
+      ? {
+          ...s.flightPlan,
+          altitudeMode: 'fixed',
+          altitudeY: poses[0].center[1],
+          aglReference: 'first-pose',
+        }
+      : { source: 'import' },
     sampling: {
       rgbMSAA: s.r.capabilities.maxSamples >= 4 ? 4 : 1,
       labels: 'center',

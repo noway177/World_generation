@@ -6,10 +6,11 @@ import type { Batch } from '../world/assets'
 import type { textures } from './maps'
 import { lighting, atmosphere } from './light'
 import { overlay } from './overlay'
+import { makeNavigationPreview, makePreview } from './preview'
 import vertexShader from './world.vert?raw'
 import fragmentShader from './world.frag?raw'
 export type Built = { world: World; grid: Grid; batches: Batch[] }
-export function prepare(config: World['config']): Promise<Built> {
+export function prepare(config: World['config'], fit = false): Promise<Built> {
   const worker = new Worker(new URL('../world/worker.ts', import.meta.url), { type: 'module' })
   return new Promise((resolve, reject) => {
     worker.onerror = (e) => {
@@ -21,7 +22,7 @@ export function prepare(config: World['config']): Promise<Built> {
       if (data.error) reject(Error(data.error))
       else resolve(data)
     }
-    worker.postMessage(config)
+    worker.postMessage({ config, fit })
   })
 }
 function target(n: number, shadow: boolean) {
@@ -144,17 +145,46 @@ export function assemble(r: T.WebGLRenderer, data: Built, maps: Awaited<ReturnTy
     r.setRenderTarget(null)
   }
   bake()
-  function draw(camera: T.Camera) {
+  let preview: ReturnType<typeof makePreview> | undefined
+  let navigation: ReturnType<typeof makeNavigationPreview> | undefined
+  let displayTriangles = 0
+  function draw(camera: T.Camera, balanced = false, moving = false) {
     r.setRenderTarget(null)
     r.setClearColor(0xb8d2e3, 1)
     scene.background = environment.texture
-    r.render(scene, camera)
-    scene.background = null
+    const navigationMode = balanced && moving
+    const display = navigationMode
+      ? (navigation ??= makeNavigationPreview(soil, assets, g.xs.length, g.zs.length))
+      : balanced && (preview ??= makePreview(assets))
+    if (display) {
+      assets.visible = false
+      scene.add(display.group)
+    }
+    if (navigationMode) {
+      soil.visible = false
+      uniforms.mode.value = 5
+    }
+    try {
+      r.render(scene, camera)
+      displayTriangles = r.info.render.triangles
+    } finally {
+      if (display) {
+        scene.remove(display.group)
+        assets.visible = true
+      }
+      if (navigationMode) {
+        soil.visible = true
+        uniforms.mode.value = 0
+      }
+      scene.background = null
+    }
     r.autoClear = false
     r.render(debug.scene, camera)
     r.autoClear = true
   }
   function dispose() {
+    navigation?.dispose()
+    preview?.dispose()
     for (const s of [debug.scene, scene])
       s.traverse((obj) => {
         if (obj instanceof T.Mesh) {
@@ -180,6 +210,11 @@ export function assemble(r: T.WebGLRenderer, data: Built, maps: Awaited<ReturnTy
     assets,
     uniforms,
     draw,
+    displayTriangles: () => displayTriangles,
+    instanceCounts: () => ({
+      complete: batches.reduce((count, batch) => count + batch.transforms.length / 16, 0),
+      preview: preview?.instanceCount,
+    }),
     dispose,
   }
 }

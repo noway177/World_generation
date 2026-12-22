@@ -1,7 +1,7 @@
 # Poquet — Simulateur forestier 3D
 
 <a href="docs/media/survol-foret.mp4">
-  <img src="docs/media/survol-apercu.webp" alt="Survol à 55 m, arrêt pour le tracé des contours des poquets, puis descente dans la végétation" width="100%">
+  <img src="docs/media/survol-apercu.webp" alt="Survol continu avec tracé des poquets, puis descente et travelling entre les arbustes" width="100%">
 </a>
 
 [**Voir le vol en MP4**](docs/media/survol-foret.mp4) · [Lire le prompt initial](prompt.md) · [Comprendre la génération](docs/methodes.md)
@@ -10,9 +10,9 @@
 
 Ce prototype a été développé avec Codex à partir d’un **prompt de recherche initial**, puis affiné par comparaison avec des acquisitions de drone. L’objectif est de générer des scènes forestières scarifiées et des données annotées pour la **segmentation d’instances de poquets en multivue**. Un poquet est une petite parcelle de sol travaillée superficiellement avant la régénération forestière.
 
-Le pilote génère 30 poquets dans une parcelle de 80 × 80 m. Chaque instance conserve le même identifiant quand le drone change de position. Les acquisitions scientifiques du pilote sont trois vues verticales à 55 m du sol.
+Le pilote génère 30 poquets dans une parcelle de 80 × 80 m. Chaque instance conserve le même identifiant quand le drone change de position. Le pilote capture trois vues verticales à altitude fixe. Le drone démarre à 55 m au-dessus du sol et garde cette altitude quand le relief change.
 
-La vidéo présente une scène de septembre en mode **Détaillé**. Le drone avance à 55 m du sol, s’immobilise pendant que les contours des poquets se dessinent, puis descend dans la végétation après leur effacement.
+La vidéo présente une scène de septembre en mode **Détaillé**. Les contours des poquets apparaissent puis s’effacent pendant le survol. Le drone descend ensuite dans la végétation et poursuit son vol en ligne droite près du sol.
 
 ## Acquisitions du vol pilote
 
@@ -38,6 +38,7 @@ Ouvrir l’adresse affichée par Vite, généralement [http://localhost:5173/](h
 - **Nadir**, **Orbite** et **Au sol** permettent d’inspecter le même monde depuis plusieurs positions.
 - **Afficher les annotations** superpose les emprises des poquets. Les contours servent à l’inspection et les acquisitions RGB sont exportées séparément.
 - **Lancer le vol** produit les acquisitions sélectionnées. **Exporter** permet aussi de récupérer le registre et le maillage.
+- **Rendu** propose deux modes. **Équilibré**, activé par défaut, réduit les pixels affichés et utilise un aperçu temporaire pendant les déplacements. Tous les détails reviennent à l’arrêt. **Détaillé** affiche en permanence la géométrie complète à la taille de la fenêtre. Les exports utilisent toujours la scène complète et la résolution du capteur.
 
 ## Pipeline
 

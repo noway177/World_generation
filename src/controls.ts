@@ -22,13 +22,27 @@ import {
   Monitor,
   X,
 } from 'lucide'
+import { clamp } from './world/math'
 import { type Config } from './world/config'
 import { type Flight } from './camera'
 export const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 export const input = (id: string) => el<HTMLInputElement>(id)
 export const select = (id: string) => el<HTMLSelectElement>(id)
 export const on = (id: string, fn: () => void) => (el(id).onclick = fn)
-export const num = (id: string) => input(id).valueAsNumber
+function boundedValue(x: HTMLInputElement) {
+  if (!x.value) x.value = x.defaultValue
+  const min = x.min ? Number(x.min) : Number.MIN_SAFE_INTEGER
+  const max = x.max ? Number(x.max) : Number.MAX_SAFE_INTEGER
+  let value = clamp(x.valueAsNumber, min, max)
+  if (x.step !== 'any') {
+    const step = Number(x.step || 1)
+    const base = Number(x.min || 0)
+    value = Number((base + Math.round((value - base) / step) * step).toFixed(6))
+  }
+  x.value = String(value)
+  return value
+}
+export const num = (id: string) => boundedValue(input(id))
 export const fmt = (n: number) => n.toLocaleString('fr-CA', { maximumFractionDigits: 1 })
 export const text = (id: string, s: string) => (el(id).textContent = s)
 export function error(e: unknown) {
@@ -104,7 +118,7 @@ const terrainFields: Field[] = [
 ]
 const flightFields: Field[] = [
   'Trajectoire',
-  ['agl', 'Altitude AGL (m)', 5, 140, 0.5],
+  ['agl', 'Hauteur au départ (m)', 5, 140, 0.5],
   ['lines', 'Lignes', 1, 30],
   ['shots', 'Clichés par ligne', 1, 60],
   ['along', 'Recouvrement longitudinal', 0, 0.99, 0.01],
@@ -146,7 +160,7 @@ export function dialog(
     x.required = !['azimuth', 'elevation'].includes(key)
     x.min = String(min)
     x.max = String(max)
-    x.value = String(vals[key] ?? '')
+    x.defaultValue = String(vals[key] ?? '')
     l.append(x)
     el('fields').append(l)
   }
@@ -157,13 +171,14 @@ export function dialog(
     )
   el<HTMLFormElement>('form').onsubmit = (e) => {
     e.preventDefault()
-    d.close()
     const values = Object.fromEntries(
       [...el('fields').querySelectorAll<HTMLInputElement>('input[type=number]')].map((x) => [
         x.name,
-        x.value === '' ? null : x.valueAsNumber,
+        x.value === '' && !x.required ? null : boundedValue(x),
       ])
     )
+    if (!el<HTMLFormElement>('form').reportValidity()) return
+    d.close()
     submit(values, terrain ? undefined : input('file').files?.[0])
   }
   d.showModal()

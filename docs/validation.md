@@ -20,8 +20,8 @@ Pour une évaluation du transfert synthétique-vers-réel, réserver des sites e
 La seed 734 produit 50 souches, 18 blocs infranchissables, 11 poquets centraux et 19 latéraux. Quinze poquets portent huit dents longitudinales. La largeur des centraux varie de 1,64 à 1,92 m. Pour maintenir les exclusions, le planificateur a porté les espacements transversaux moyens entre parcours à 9,37 m et 10,14 m.
 
 - Les tests TypeScript vérifient le nombre d’instances, la reproductibilité, les exclusions géométriques et les conventions caméra.
-- Dans le pilote à 55 m, les trois vues contiennent respectivement 28, 30 et 28 instances visibles.
-- Au cours de la validation du pilote, 31 205 points reprojetés entre les vues adjacentes ont retrouvé leur ID amodal à ±1 pixel.
+- Dans le pilote à altitude fixe, avec un départ à 55 m du sol, les trois vues contiennent respectivement 28, 30 et 29 instances visibles.
+- Au cours de la validation du pilote, 31 457 points reprojetés entre les vues adjacentes ont retrouvé leur ID amodal à ±1 pixel.
 - Les neuf fichiers d’une même acquisition ont donné les mêmes empreintes avec les calques de débogage affichés ou masqués.
 - Le GLB a été validé puis rechargé avec GLTFLoader. Les matériaux glTF approchent les shaders du simulateur.
 

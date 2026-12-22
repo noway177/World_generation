@@ -118,13 +118,17 @@
           <div class="row">
             <label for="quality">Rendu</label
             ><select id="quality">
-              <option>Interactif</option>
-              <option>Natif</option>
+              <option value="balanced" selected>Équilibré</option>
+              <option value="full">Détaillé</option>
             </select>
           </div>
           <dl>
             <div>
-              <dt>Altitude AGL</dt>
+              <dt>Altitude depuis le départ</dt>
+              <dd id="altitudeText">55 m</dd>
+            </div>
+            <div>
+              <dt>Hauteur au-dessus du sol</dt>
               <dd id="aglText">55 m</dd>
             </div>
             <div>
@@ -186,7 +190,7 @@
       <span><i data-lucide="monitor"></i><b id="resolution">—</b></span>
     </footer>
     <dialog id="params">
-      <form id="form">
+      <form id="form" novalidate>
         <h2>
           <span></span
           ><button type="button" class="icon close" aria-label="Fermer"><i data-lucide="x"></i></button>
@@ -217,8 +221,9 @@
         exports.
       </p>
       <p>
-        Réglez la focale et le recouvrement dans les paramètres d’acquisition. Vous pouvez y importer un
-        fichier de poses.
+        Le vol conserve l’altitude du premier cliché. La hauteur au-dessus du sol (AGL) varie avec le
+        relief. Réglez la focale et le recouvrement dans les paramètres d’acquisition. Vous pouvez y
+        importer un fichier de poses.
       </p>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { ground, type Grid } from './world/surface'
-import { dist, type P, type Poly } from './world/math'
+import type { P, Poly } from './world/math'
 export const calibration = {
   source: 'DJI M3E / calibration de référence',
   width: 5280,
@@ -101,10 +101,13 @@ export function meta(p: Pose) {
   }
 }
 export function nadir(g: Grid, x = 0, z = 0, agl = 55, k = native, key = 'nadir'): Pose {
+  return verticalPose(x, ground(g, x, z) + agl, z, k, key)
+}
+function verticalPose(x: number, y: number, z: number, k: Intrinsics, key: string): Pose {
   return {
     key,
     k,
-    center: [x, ground(g, x, z) + agl, z],
+    center: [x, y, z],
     quaternion: [-Math.SQRT1_2, 0, 0, Math.SQRT1_2],
   }
 }
@@ -126,7 +129,7 @@ export function footprint(g: Grid, p: Pose) {
       const x = eye.x + d.x * t,
         z = eye.z + d.z * t
       if (Math.max(Math.abs(x), Math.abs(z)) > limit)
-        throw Error('Le champ sort du terrain. Augmenter la marge ou réduire le vol.')
+        throw new RangeError('Le champ sort du terrain. Augmenter la marge ou réduire le vol.')
       return eye.y + d.y * t - ground(g, x, z)
     }
     while (signed(h) > 0) {
@@ -157,40 +160,75 @@ export function flight(g: Grid, f: Flight) {
     throw Error('Paramètres de vol invalides')
   const poses: Pose[] = [],
     fields: Poly[] = []
-  const station = (x: number, z: number) => {
-    const p = nadir(g, x, z, f.agl, f.k),
-      field = footprint(g, p)
-    return {
-      p,
-      field,
-      width: Math.min(dist(field[0], field[1]), dist(field[2], field[3])),
-      height: Math.min(dist(field[1], field[2]), dist(field[0], field[3])),
+  // Plan the centred grid on the horizontal plane through the takeoff point.
+  const dx = (f.agl * f.k.width * (1 - f.across)) / f.k.fx
+  const dz = (f.agl * f.k.height * (1 - f.along)) / f.k.fy
+  const startX = ((1 - f.lines) * dx) / 2
+  const startZ = ((f.shots - 1) * dz) / 2
+  const altitude = ground(g, startX, startZ) + f.agl
+  for (let i = 0; i < f.lines; i++) {
+    const x = startX + i * dx
+    for (let j = 0; j < f.shots; j++) {
+      const z = startZ - (i % 2 ? f.shots - 1 - j : j) * dz
+      if (altitude <= ground(g, x, z))
+        throw new RangeError('Altitude de vol insuffisante pour le relief')
+      const key = 'vue-' + String(poses.length + 1).padStart(4, '0')
+      const pose = verticalPose(x, altitude, z, f.k, key)
+      poses.push(pose)
+      fields.push(footprint(g, pose))
     }
   }
-  function offsets(n: number, stride: (q: number) => number) {
-    const vals: number[] = []
-    if (n % 2) vals.push(0)
-    for (const sign of [-1, 1]) {
-      let q = 0
-      for (let j = 0; j < Math.floor(n / 2); j++) {
-        q += sign * stride(q) * (j === 0 && n % 2 === 0 ? 0.5 : 1)
-        vals.push(q)
-      }
-    }
-    return vals.sort((a, b) => a - b)
-  }
-  const lines = offsets(f.lines, (x) => station(x, 0).width * (1 - f.across))
-  lines.forEach((x, i) => {
-    const zs = offsets(f.shots, (z) => station(x, z).height * (1 - f.along))
-    if (i % 2 === 0) zs.reverse()
-    for (const z of zs) {
-      const { p, field } = station(x, z)
-      p.key = 'vue-' + String(poses.length + 1).padStart(4, '0')
-      poses.push(p)
-      fields.push(field)
-    }
-  })
   return { poses, fields }
+}
+// The interactive planner can trim a request to the available terrain. Batch jobs stay strict.
+export function fitFlight(g: Grid, requested: Flight, previous: Flight): Flight {
+  function fits(plan: Flight) {
+    try {
+      flight(g, plan)
+      return true
+    } catch (error) {
+      if (error instanceof RangeError) return false
+      throw error
+    }
+  }
+  if (fits(requested)) return requested
+  let base = previous
+  if (!fits(base)) {
+    // After a terrain change, first try to keep the camera and grid.
+    base = { ...requested, agl: 5 }
+    if (!fits(base)) base = { ...flightDefaults, agl: 5 }
+  }
+  const result = { ...base, k: { ...base.k } }
+  function adjust<K extends string>(
+    values: Record<K, number>,
+    target: Record<K, number>,
+    key: K,
+    step: number
+  ) {
+    const from = values[key]
+    const to = target[key]
+    if (from === to) return
+    values[key] = to
+    if (fits(result)) return
+    const direction = Math.sign(to - from)
+    let low = 0
+    let high = Math.ceil(Math.abs(to - from) / step)
+    const value = (n: number) => (n ? Number((from + direction * n * step).toFixed(6)) : from)
+    while (high - low > 1) {
+      const middle = Math.floor((high + low) / 2)
+      values[key] = value(middle)
+      if (fits(result)) low = middle
+      else high = middle
+    }
+    values[key] = value(low)
+  }
+  for (const key of ['width', 'height', 'fx', 'fy', 'cx', 'cy'] as const)
+    adjust(result.k, requested.k, key, key === 'width' || key === 'height' ? 1 : 0.01)
+  for (const key of ['along', 'across', 'lines', 'shots', 'agl'] as const) {
+    const step = key === 'agl' ? 0.5 : key === 'along' || key === 'across' ? 0.01 : 1
+    adjust(result, requested, key, step)
+  }
+  return result
 }
 export type WebODM = {
   origin: [number, number, number]

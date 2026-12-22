@@ -22,7 +22,7 @@ export function lighting(c: Config) {
     Math.sin(lat) * Math.cos(dec) * Math.cos(ha) - Math.cos(lat) * Math.sin(dec)
   )
   const azimuth = c.azimuth ?? (Math.atan2(v.x, -v.z) / rad + 360) % 360,
-    elevation = c.elevation ?? Math.asin(v.y) / rad
+    elevation = c.elevation ?? Math.max(5, Math.asin(v.y) / rad)
   if (elevation < 5 || elevation > 90) throw Error('Soleil sous l’horizon ou trop bas')
   const sun = new Vector3(
     Math.sin(azimuth * rad) * Math.cos(elevation * rad),

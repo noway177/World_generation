@@ -268,37 +268,70 @@ function place(c: Config, obs: Obstacle[], roads: Path[], attempt: number) {
       }
     }
   }
+  const count = patches.length
+  if (count !== c.count) return count
+  const crossCount = patches.filter((p) => Math.abs(p.incidence) === 90).length
+  if (count >= 12 && (!crossCount || crossCount >= (count - n) / 2)) return
   if (
-    c.count >= 12 &&
-    (!patches.some((p) => Math.abs(p.incidence) === 90) ||
-      patches.filter((p) => Math.abs(p.incidence) === 90).length >= (c.count - n) / 2)
-  )
-    return
-  if (
-    patches.length !== c.count ||
     !patches.some((p) => p.side === 0) ||
-    (c.count >= 6 && [-1, 1].some((side) => !patches.some((p) => p.side === side)))
+    (count >= 6 && [-1, 1].some((side) => !patches.some((p) => p.side === side)))
   )
     return
   for (const { p } of patches
     .map((p) => ({ p, key: r() }))
     .sort((a, b) => a.key - b.key)
-    .slice(0, Math.floor(c.count / 2))) {
+    .slice(0, Math.floor(count / 2))) {
     p.teeth = 8
     p.groove = r(0.011, 0.02)
   }
   return patches
 }
-export function generate(config: Config): World {
-  const c = resolve(config)
+function layoutWorld(c: Config, fit: boolean): World | undefined {
+  let best: World | undefined
   for (let layout = 0; layout < 6; layout++) {
     const obs = obstacles({ ...c, seed: c.seed + layout * 73939 })
     for (let attempt = 0; attempt < 35; attempt++) {
       const roads = plan(c, obs, attempt)
       if (!roads) continue
-      const patches = place(c, obs, roads, attempt)
-      if (patches) return { config: c, obstacles: obs, roads, patches }
+      let count = c.count
+      while (count > (best?.patches.length ?? 0)) {
+        const patches = place({ ...c, count }, obs, roads, attempt)
+        if (Array.isArray(patches)) {
+          best = { config: { ...c, count }, obstacles: obs, roads, patches }
+          if (count === c.count) return best
+          break
+        }
+        if (!fit) break
+        // Retry with the capacity observed on these roads, recalculating the central/lateral split.
+        count = patches ?? count - 1
+      }
     }
+  }
+  return best
+}
+export function generate(config: Config, fit = false): World {
+  const c = resolve(config)
+  let world = layoutWorld(c, fit)
+  if (fit && !world) {
+    const spacing = Math.min(c.spacing, (c.size - 10) / (c.paths - 1))
+    if (spacing < c.spacing) world = layoutWorld({ ...c, spacing }, true)
+    if (!world) {
+      let low = 0,
+        high = c.stumps - 1
+      while (low <= high) {
+        const stumps = Math.floor((low + high) / 2)
+        const candidate = layoutWorld({ ...c, spacing, stumps }, true)
+        if (candidate) {
+          world = candidate
+          low = stumps + 1
+        } else high = stumps - 1
+      }
+    }
+  }
+  if (world) {
+    // Replay an adjusted count in normal search order for deterministic registry reuse.
+    if (world.config.count !== c.count) return generate(world.config)
+    return world
   }
   throw Error('Aucune disposition valide. Agrandir le terrain ou réduire la densité.')
 }

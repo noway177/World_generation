@@ -11,6 +11,7 @@ import {
   calibration,
   flight,
   flightDefaults,
+  fitFlight,
   importODM,
   meta,
   native,
@@ -156,14 +157,18 @@ test('Le champ scarifié suit les instances et les sillons suivent le grand axe'
     assert(p.teeth ? on > off * 4 : on === 0)
   }
 })
-test('Caméra rectifiée, AGL, recouvrement, matrices GL/CV et reprojection multivue', () => {
+test('Caméra rectifiée, altitude fixe, recouvrement, matrices GL/CV et reprojection multivue', () => {
   const { poses } = flight(g, { ...flightDefaults, lines: 2, shots: 3 })
   assert.equal(poses.length, 6)
   assert(Math.abs(native.fx - 3666.68) < 0.01)
   for (const [i, p] of poses.entries()) {
     const [x, y, z] = p.center
-    assert(Math.abs(y - ground(g, x, z) - 55) < 1e-8)
-    if (i % 3) assert(Math.abs(Math.abs(z - poses[i - 1].center[2]) - 5.93) < 0.9)
+    if (i === 0) assert(Math.abs(y - ground(g, x, z) - 55) < 1e-8)
+    assert.equal(y, poses[0].center[1])
+    if (i % 3) {
+      const stride = (55 * native.height * (1 - flightDefaults.along)) / native.fy
+      assert(Math.abs(Math.abs(z - poses[i - 1].center[2]) - stride) < 1e-8)
+    }
     const camera = perspective(p),
       cv = new Matrix4().fromArray(meta(p).worldToCameraCV)
     assert(camera.getWorldDirection(new Vector3()).distanceTo(new Vector3(0, -1, 0)) < 1e-9)
@@ -183,6 +188,10 @@ test('Caméra rectifiée, AGL, recouvrement, matrices GL/CV et reprojection mult
     }
   }
   assert.throws(() => flight(g, { ...flightDefaults, agl: 130 }))
+  const fitted = fitFlight(g, { ...flightDefaults, agl: 140 }, flightDefaults)
+  assert(fitted.agl > 55 && fitted.agl < 140)
+  assert.equal(flight(g, fitted).poses.length, 3)
+  assert.throws(() => flight(g, { ...fitted, agl: fitted.agl + 0.5 }))
 })
 test('Conversion WebODM ENU et Rodrigues, sans altérer la focale', () => {
   const [p] = importODM({

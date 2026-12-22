@@ -26,6 +26,9 @@ export function overlay(w: World, g: Grid) {
         p.push(x, ground(g, x, z) + 0.012, z)
       }
     }
+    drawLine(group, p, color)
+  }
+  function drawLine(group: T.Group, p: number[], color: number, depthTest = false) {
     if (p.length < 6) return
     const geo = new LineGeometry().setPositions(p)
     group.add(
@@ -34,7 +37,7 @@ export function overlay(w: World, g: Grid) {
         new LineMaterial({
           color,
           linewidth: group === roads ? 1.5 : 2.4,
-          depthTest: false,
+          depthTest,
           depthWrite: false,
           toneMapped: false,
         })
@@ -46,5 +49,23 @@ export function overlay(w: World, g: Grid) {
     draw(polygons, p.polygon, 0xff2021)
   }
   for (const road of w.roads) for (const t of road.tracks) draw(roads, t, 0xfcc649, false)
-  return { scene, boxes, polygons, roads, flight, draw }
+  function setRoute(centers: T.Vector3Tuple[], selected: number, field: Poly) {
+    for (const child of [...flight.children] as T.Mesh<T.BufferGeometry, T.Material>[]) {
+      child.geometry.dispose()
+      child.material.dispose()
+      flight.remove(child)
+    }
+    draw(flight, field, 0x6ff7ff)
+    drawLine(flight, centers.flat(), 0x007798, true)
+    for (const [i, center] of centers.entries()) {
+      const active = i === selected
+      const marker = new T.Mesh(
+        new T.SphereGeometry(active ? 0.65 : 0.4, 16, 12),
+        new T.MeshBasicMaterial({ color: active ? 0xff6226 : 0x007798, toneMapped: false })
+      )
+      marker.position.fromArray(center)
+      flight.add(marker)
+    }
+  }
+  return { scene, boxes, polygons, roads, flight, setRoute }
 }

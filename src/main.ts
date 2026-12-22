@@ -5,6 +5,7 @@ import { ground } from './world/surface'
 import {
   flight,
   flightDefaults,
+  fitFlight,
   footprint,
   importODM,
   nadir,
@@ -38,10 +39,14 @@ let camera: T.PerspectiveCamera,
   ready = false,
   generation = 0,
   busy = false,
-  dirty = false
+  dirty = false,
+  moving = false,
+  settleTimer: ReturnType<typeof setTimeout> | undefined,
+  lastRenderSize = ''
 const current = () => poses[index]
 const buttons = document.querySelectorAll<HTMLButtonElement>('button[data-view]')
-const nativeMode = () => select('quality').selectedIndex === 1
+const quality = () => select('quality').value
+const balancedMode = () => quality() === 'balanced'
 const show = (msg: string) => {
   el('loading').hidden = false
   el('loading').querySelector('span')!.textContent = msg
@@ -76,7 +81,20 @@ function start(msg: string, fn: () => Promise<void>) {
 }
 function draw() {
   if (!scene || !camera) return
-  scene.draw(camera)
+  setRenderSize()
+  // Change only the depth terms so the calibrated principal point stays intact.
+  const distance = camera.position.length()
+  const far = Math.max(500, distance + 400)
+  const near = Math.max(0.5, distance - 400)
+  if (camera.far !== far || camera.near !== near) {
+    camera.far = far
+    camera.near = near
+    const projection = camera.projectionMatrix
+    projection.elements[10] = -(far + near) / (far - near)
+    projection.elements[14] = (-2 * far * near) / (far - near)
+    camera.projectionMatrixInverse.copy(projection).invert()
+  }
+  scene.draw(camera, balancedMode(), moving)
   const p = camera.position,
     agl = p.y - ground(scene.grid, p.x, p.z)
   text('coordinates', 'X ' + fmt(p.x) + ' m    Z ' + fmt(p.z) + ' m    AGL ' + fmt(agl) + ' m')
@@ -86,7 +104,8 @@ function draw() {
   scale.hidden = camera.getWorldDirection(new T.Vector3()).y > -0.99 || agl <= 0
   if (!scale.hidden) {
     const px = (camera.projectionMatrix.elements[0] * r.domElement.clientWidth) / (agl * 2)
-    const m = [0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50].findLast((i) => i * px <= 130) ?? 0.1
+    const unit = 10 ** Math.floor(Math.log10(130 / px))
+    const m = unit * ([1, 2, 5].findLast((i) => i * unit * px <= 130) ?? 1)
     scale.querySelector('span')!.textContent = fmt(m) + ' m'
     scale.querySelector('div')!.style.width = m * px + 'px'
   }
@@ -99,17 +118,36 @@ function redraw() {
     if (dirty) draw()
   })
 }
-function resize() {
-  if (!camera || !scene) return
-  const { width: w, height: h } = current().k,
-    W = stage.clientWidth,
-    H = stage.clientHeight
-  const ratio = nativeMode() ? Math.min(W / w, H / h) : Math.max(W / w, H / h)
-  const x = Math.round(w * ratio),
-    y = Math.round(h * ratio)
-  const a = nativeMode() ? w : x,
-    b = nativeMode() ? h : y
-  r.setSize(a, b, false)
+function stopNavigation() {
+  clearTimeout(settleTimer)
+  moving = false
+}
+function navigate() {
+  if (balancedMode()) {
+    moving = true
+    clearTimeout(settleTimer)
+    settleTimer = setTimeout(() => {
+      moving = false
+      redraw()
+    }, 230)
+  }
+  redraw()
+}
+function setRenderSize() {
+  const { width: w, height: h } = current().k
+  const W = stage.clientWidth
+  const H = stage.clientHeight
+  const ratio = Math.max(W / w, H / h)
+  const x = Math.max(1, Math.round(w * ratio))
+  const y = Math.max(1, Math.round(h * ratio))
+  const maxSide = balancedMode() ? (moving ? 600 : 1500) : r.capabilities.maxTextureSize
+  const scale = Math.min(balancedMode() ? 0.75 : 1, maxSide / Math.max(x, y))
+  const a = Math.max(1, Math.round(x * scale))
+  const b = Math.max(1, Math.round(y * scale))
+  const signature = [generation, W, H, x, y, a, b].join(':')
+  if (signature === lastRenderSize) return
+  lastRenderSize = signature
+  if (r.domElement.width !== a || r.domElement.height !== b) r.setSize(a, b, false)
   Object.assign(r.domElement.style, {
     position: 'absolute',
     width: x + 'px',
@@ -122,9 +160,12 @@ function resize() {
       o.material.linewidth = ((o.parent === scene.debug.roads ? 1.55 : 2.5) * a) / x
   })
   text('resolution', fmt(a) + ' × ' + fmt(b) + ' px')
+}
+function resize() {
   draw()
 }
 function choose(name: string) {
+  stopNavigation()
   view = name
   controls?.dispose()
   let pose = current(),
@@ -138,7 +179,20 @@ function choose(name: string) {
     .getWorldDirection(new T.Vector3())
     .multiplyScalar(eye.y - ground(g, eye.x, eye.z))
     .add(eye)
-  if (name === 'oblique' || name === 'ground') {
+  const overview = name === 'oblique' && input('route').checked
+  if (overview) {
+    const bounds = new T.Box3()
+    for (const pose of poses) {
+      const [x, y, z] = pose.center
+      bounds.expandByPoint(new T.Vector3(x, y, z))
+      bounds.expandByPoint(new T.Vector3(x, ground(g, x, z), z))
+    }
+    bounds.getCenter(target)
+    const radius = bounds.getBoundingSphere(new T.Sphere()).radius + 1
+    const distance = Math.max(12, radius * 2.65)
+    camera.position.copy(target).addScaledVector(new T.Vector3(1, 0.65, 0.45).normalize(), distance)
+    camera.lookAt(target)
+  } else if (name === 'oblique' || name === 'ground') {
     const low = name === 'ground'
     const flatness = ([x, z]: [number, number]) =>
       Math.abs(ground(g, x + 1, z) - ground(g, x - 1, z)) +
@@ -156,7 +210,6 @@ function choose(name: string) {
   controls.target.copy(target)
   controls.enableDamping = false
   controls.minDistance = 0.65
-  controls.maxDistance = 115
   controls.maxPolarAngle = Math.PI * 0.59
   controls.zoomToCursor = true
   controls.update()
@@ -164,7 +217,7 @@ function choose(name: string) {
     camera.position.copy(eye)
     camera.quaternion.copy(desired)
   }
-  controls.addEventListener('change', redraw)
+  controls.addEventListener('change', navigate)
   controls.addEventListener('start', () => {
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === 'oblique')))
     view = 'free'
@@ -183,28 +236,6 @@ function layers() {
   el('annotations').querySelector('span')!.textContent = show
     ? 'Masquer les annotations'
     : 'Afficher les annotations'
-}
-function route() {
-  const d = scene.debug
-  for (const child of [...d.flight.children] as T.Mesh[]) {
-    child.geometry.dispose()
-    ;(child.material as T.Material).dispose()
-    d.flight.remove(child)
-  }
-  const line = poses.map((p) => [p.center[0], p.center[2]] as [number, number])
-  if (line.length > 1) d.draw(d.flight, line, 0x6ff7ff, false)
-  for (const [i, p] of line.entries()) {
-    const radius = i === index ? 0.45 : 0.23
-    d.draw(
-      d.flight,
-      Array.from({ length: 24 }, (_, j) => [
-        p[0] + Math.sin((j * Math.PI) / 12) * radius,
-        p[1] + Math.cos((j * Math.PI) / 12) * radius,
-      ]),
-      0x6ff7ff
-    )
-  }
-  d.draw(d.flight, footprint(scene.grid, current()), 0x6ff7ff)
 }
 function setFlight(next: Flight, list?: Pose[]) {
   const nextPoses = list ?? flight(scene.grid, next).poses
@@ -251,14 +282,23 @@ function pick() {
     k,
   } = current()
   text('nativeText', fmt(k.width) + ' × ' + fmt(k.height))
+  const [startX, , startZ] = poses[0].center
+  text('altitudeText', fmt(y - ground(scene.grid, startX, startZ)) + ' m')
   text('aglText', fmt(y - ground(scene.grid, x, z)) + ' m')
-  route()
-  choose('nadir')
+  scene.debug.setRoute(
+    poses.map((p) => p.center),
+    index,
+    footprint(scene.grid, current())
+  )
+  lastRenderSize = ''
+  choose(input('route').checked ? 'oblique' : 'nadir')
 }
-async function build(c: Config, f: Flight = plan, external?: Pose[]) {
-  const [data, tex] = await Promise.all([prepare(c), maps])
-  if (!external) flight(data.grid, f)
+async function build(c: Config, f: Flight = plan, external?: Pose[], fit = false) {
+  const [data, tex] = await Promise.all([prepare(c, fit), maps])
+  if (fit) f = fitFlight(data.grid, f, plan)
+  c = { ...data.world.config, years: c.years }
   const next = assemble(r, data, tex)
+  lastRenderSize = ''
   const old = scene
   scene = next
   try {
@@ -293,7 +333,7 @@ function edits(): Config {
   }
 }
 function regen(c: Config) {
-  start('Génération du terrain…', () => build(c))
+  start('Génération du terrain…', () => build(c, plan, undefined, true))
 }
 on('regenerate', () => regen(edits()))
 on('openConfig', () => dialog(true, edits(), plan, (v) => regen({ ...edits(), ...v } as Config)))
@@ -304,7 +344,8 @@ on('openFlight', () =>
       const input = file ? JSON.parse(await file.text()) : null
       const list = input ? (input.shots ? importODM(input) : input.poses) : undefined
       if (input && !list) throw Error('Fichier de poses non reconnu')
-      setFlight({ ...f, k: { width, height, fx, fy, cx, cy } } as Flight, list)
+      const requested = { ...f, k: { width, height, fx, fy, cx, cy } } as Flight
+      setFlight(list ? requested : fitFlight(scene.grid, requested, plan), list)
     })
   )
 )
@@ -315,13 +356,21 @@ on('annotations', () => {
   layers()
   draw()
 })
-for (const id of ['format', 'route', 'roads'])
+for (const id of ['format', 'roads'])
   el(id).onchange = () => {
     layers()
     draw()
   }
+input('route').onchange = () => {
+  layers()
+  if (input('route').checked) choose('oblique')
+  else draw()
+}
 select('pose').onchange = pick
-select('quality').onchange = resize
+select('quality').onchange = () => {
+  stopNavigation()
+  resize()
+}
 on('reset', () => choose('nadir'))
 for (const [key, delta] of [
   ['zoomin', -300],
@@ -367,7 +416,7 @@ window.addEventListener('keydown', (e) => {
   camera.position.add(v)
   controls.target.add(v)
   view = 'free'
-  redraw()
+  navigate()
 })
 const api = {
   state: () => ({
@@ -386,6 +435,10 @@ const api = {
       projection: camera.projectionMatrix.toArray(),
     },
     resolution: [r.domElement.width, r.domElement.height],
+    quality: quality(),
+    moving,
+    displayTriangles: scene?.displayTriangles(),
+    instanceCounts: scene?.instanceCounts(),
     poses,
   }),
   choose,

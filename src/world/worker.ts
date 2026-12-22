@@ -3,7 +3,7 @@ import { generate } from './layout'
 import { buildGrid } from './surface'
 self.onmessage = (e) => {
   try {
-    const world = generate(e.data),
+    const world = generate(e.data.config, e.data.fit),
       grid = buildGrid(world)
     const batches = populate(world, grid)
     self.postMessage(

@@ -52,6 +52,7 @@ float shade(vec3 n){
  vec4 sc=sunVP*vec4(wp+.012*n+.009*sun,1.);
  vec3 st=sc.xyz*.5+.5;
  if(max(abs(st.x-.5),abs(st.y-.5))>.499)return 1.;
+ if(mode==5)return texture(shadowTex,st+vec3(0.,0.,-.000012));
  float a=0.;
  for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){
   a+=texture(shadowTex,st+vec3(vec2(x,y)*shadowPitch,-.000012));
@@ -152,6 +153,12 @@ void main(){
  nl=.16+.84*max(nl,-dot(n,sun)*.64);
  #endif
  if(mode==1){rgb=vec4(base*(.32+light*nl),1.);return;}
+ if(mode==5){
+  vec3 color=base*(vec3(.39,.45,.54)*ao+vec3(1.72,1.55,1.41)*light*nl)*vec3(1.83,1.73,2.11);
+  vec3 mapped=color*(1.+color*.11)/(1.+color*.60);
+  rgb=vec4(clamp((pow(max(vec3(0.),mapped),vec3(1./2.2))-.42)*1.34+.443,0.,1.),1.);
+  return;
+ }
  vec3 sky=skyLight(ng);
  vec3 view=normalize(cameraPosition-wp);
  vec3 h=normalize(view+sun);
