@@ -1,6 +1,8 @@
 # Poquet — Simulateur forestier 3D
 
-[![Survol d’une coupe boréale synthétique, puis descente entre les jeunes arbres](docs/media/survol-apercu.gif)](docs/media/survol-foret.mp4)
+<a href="docs/media/survol-foret.mp4">
+  <img src="docs/media/survol-apercu.webp" alt="Survol d’une coupe boréale synthétique, puis descente entre les jeunes arbres" width="100%">
+</a>
 
 [**Voir le vol en MP4**](docs/media/survol-foret.mp4) · [Lire le prompt initial](prompt.md) · [Comprendre la génération](docs/methodes.md)
 
@@ -9,6 +11,16 @@
 Ce prototype a été développé avec Codex à partir d’un **prompt de recherche initial**, puis affiné par comparaison avec des acquisitions de drone. L’objectif est de générer des scènes forestières scarifiées et des données annotées pour la **segmentation d’instances de poquets en multivue**. Un poquet est une petite parcelle de sol travaillée superficiellement avant la régénération forestière.
 
 Le pilote génère 30 poquets dans une parcelle de 80 × 80 m. Chaque instance conserve le même identifiant quand le drone change de position. La vidéo présente un trajet de démonstration dans la scène Three.js. Les acquisitions scientifiques du pilote sont trois vues verticales à 55 m du sol.
+
+## Acquisitions du vol pilote
+
+Trois vues nadirales du même monde. À gauche, le rendu RGB. À droite, le masque amodal qui montre la surface complète des poquets, y compris sous la végétation.
+
+<img src="docs/media/vue-01-rgb-amodal.png" alt="Vue 1, image RGB à gauche et masque amodal à droite" width="100%">
+
+<img src="docs/media/vue-02-rgb-amodal.png" alt="Vue 2, image RGB à gauche et masque amodal à droite" width="100%">
+
+<img src="docs/media/vue-03-rgb-amodal.png" alt="Vue 3, image RGB à gauche et masque amodal à droite" width="100%">
 
 ## Lancer le simulateur
 
