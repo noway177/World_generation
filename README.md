@@ -1,0 +1,53 @@
+# Poquet — Simulateur forestier 3D
+
+[![Survol d’une coupe boréale synthétique, puis descente entre les jeunes arbres](docs/media/survol-apercu.gif)](docs/media/survol-foret.mp4)
+
+[**Voir le vol en MP4**](docs/media/survol-foret.mp4) · [Lire le prompt initial](prompt.md) · [Comprendre la génération](docs/methodes.md)
+
+## Objectif
+
+Ce prototype a été développé avec Codex à partir d’un **prompt de recherche initial**, puis affiné par comparaison avec des acquisitions de drone. L’objectif est de générer des scènes forestières scarifiées et des données annotées pour la **segmentation d’instances de poquets en multivue**. Un poquet est une petite parcelle de sol travaillée superficiellement avant la régénération forestière.
+
+Le pilote génère 30 poquets dans une parcelle de 80 × 80 m. Chaque instance conserve le même identifiant quand le drone change de position. La vidéo présente un trajet de démonstration dans la scène Three.js. Les acquisitions scientifiques du pilote sont trois vues verticales à 55 m du sol.
+
+## Lancer le simulateur
+
+Avec Node.js 22.12+ et un navigateur compatible WebGL2 avec accélération graphique :
+
+```bash
+npm ci
+npm run dev
+```
+
+Ouvrir l’adresse affichée par Vite, généralement [http://localhost:5173/](http://localhost:5173/). Le premier chargement construit le terrain, la végétation et l’éclairage. Les textures sont incluses dans `public/maps/`. La scène se génère à partir de la seed et des paramètres de l’interface.
+
+- **Nadir**, **Orbite** et **Au sol** permettent d’inspecter le même monde depuis plusieurs positions.
+- **Afficher les annotations** superpose les emprises des poquets. Les contours servent à l’inspection et les acquisitions RGB sont exportées séparément.
+- **Lancer le vol** produit les acquisitions sélectionnées. **Exporter** permet aussi de récupérer le registre et le maillage.
+
+## Pipeline
+
+| Étape | Résultat |
+|---|---|
+| Seed, relief et obstacles | Terrain métrique, souches et blocs positionnés dans un repère métrique local |
+| Trajectoires et poquets | Parcours de chenilles et 30 polygones contrôlés contre les collisions |
+| Maillage et végétation | Sillons modélisés dans le sol, matériaux PBR, feuillus, roches et débris instanciés |
+| Acquisition perspective | RGB natif de 5280 × 3956, profondeur axiale métrique et matrices caméra |
+| Vérité terrain | Masques visibles et amodaux, identifiants persistants, MNT, MNS et raster d’instances |
+
+Un **masque visible** suit les occultations. Un **masque amodal** conserve l’étendue du poquet sous les branches et la végétation. Le générateur et le rendu utilisent Three.js, TypeScript et Vite.
+
+## Exports et validation
+
+```bash
+npm run build
+npm run test
+npm run inspect
+npm run batch -- examples/pilot.json
+```
+
+Le lot crée un dossier horodaté sous `exports/`, avec des acquisitions et un export monde comprenant GLB, PLY, rasters et registre des instances. Les commandes de contrôle navigateur utilisent Chrome. La variable `CHROME` permet d’indiquer le chemin de l’exécutable. Le rendu natif peut demander plusieurs Go de mémoire graphique.
+
+Les photos réelles ont servi à régler le contraste, le couvert et la distribution des pentes. La géométrie du terrain et des poquets est générée. Les photos, les poses réelles et les sorties scientifiques restent dans les dossiers locaux. L’éclairage indirect est approximé et l’évaluation du transfert synthétique-vers-réel reste à mener.
+
+[Conventions géométriques et formats](docs/methodes.md) · [Validation du pilote](docs/validation.md) · [Textures, licences et références techniques](docs/sources.md)

@@ -1,0 +1,7 @@
+{
+  "output": "exports",
+  "scenes": [{ "seed": 734 }],
+  "pitch": 0.05,
+  "textureSize": 4096,
+  "mesh": true
+}

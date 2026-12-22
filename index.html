@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr-CA">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Poquet · Simulateur forestier 3D</title>
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="/mark.svg" alt="" width="35" height="35" />Poquet</div>
+      <span class="separator"></span><span class="subtitle">Simulateur forestier</span>
+      <div class="grow"></div>
+      <button id="help" class="icon" title="Aide et navigation" aria-label="Aide">
+        <i data-lucide="circle-help"></i>
+      </button>
+      <div class="menu">
+        <button id="export">
+          <i data-lucide="download"></i>Exporter<i data-lucide="chevron-down"></i>
+        </button>
+        <div id="exports" hidden>
+          <button id="single"><i data-lucide="camera"></i>Acquisition sélectionnée</button>
+          <button id="scene"><i data-lucide="box"></i>Scène 3D et rasters</button>
+          <button id="registry"><i data-lucide="file-json"></i>Registre des instances</button>
+        </div>
+      </div>
+      <button class="primary" id="launch"><i data-lucide="drone"></i>Lancer le vol</button>
+    </header>
+    <main>
+      <aside>
+        <section>
+          <h2>
+            <i data-lucide="trees"></i>Terrain
+            <button
+              id="openConfig"
+              class="icon"
+              title="Paramètres avancés"
+              aria-label="Paramètres avancés"
+            >
+              <i data-lucide="sliders-horizontal"></i>
+            </button>
+          </h2>
+          <div class="row">
+            <label for="seed">Seed</label>
+            <div class="seed">
+              <input id="seed" type="number" value="734" step="1" /><button
+                class="icon"
+                id="random"
+                title="Seed aléatoire"
+                aria-label="Seed aléatoire"
+              >
+                <i data-lucide="shuffle"></i>
+              </button>
+            </div>
+          </div>
+          <div class="row">
+            <label for="size">Dimensions</label
+            ><select id="size">
+              <option value="60">60 × 60 m</option>
+              <option value="80" selected>80 × 80 m</option>
+              <option value="100">100 × 100 m</option>
+              <option value="120">120 × 120 m</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="count">Poquets</label
+            ><input type="number" id="count" min="1" max="254" value="30" />
+          </div>
+          <div class="row">
+            <label for="season">Saison</label
+            ><select id="season">
+              <option value="avril">Avril</option>
+              <option value="mai">Mai</option>
+              <option value="juin" selected>Juin</option>
+              <option value="juillet">Juillet</option>
+              <option value="août">Août</option>
+              <option value="septembre">Septembre</option>
+            </select>
+          </div>
+          <button class="wide soft" id="regenerate">
+            <i data-lucide="refresh-cw"></i>Régénérer le terrain
+          </button>
+        </section>
+        <section>
+          <h2><i data-lucide="scan"></i>Annotations</h2>
+          <button class="wide" id="annotations" aria-pressed="false">
+            <i data-lucide="scan-line"></i><span>Afficher les annotations</span>
+          </button>
+          <div class="row" id="formatRow" hidden>
+            <label for="format">Contours</label
+            ><select id="format">
+              <option>Rectangles</option>
+              <option>Polygones</option>
+            </select>
+          </div>
+          <label class="row layer"
+            >Traces de chenilles<input id="roads" type="checkbox" role="switch"
+          /></label>
+          <label class="row layer"
+            >Trajectoire du drone<input id="route" type="checkbox" role="switch"
+          /></label>
+        </section>
+        <section>
+          <h2>
+            <i data-lucide="drone"></i>Acquisition<button
+              class="icon"
+              id="openFlight"
+              title="Plan de vol et caméra"
+              aria-label="Plan de vol et caméra"
+            >
+              <i data-lucide="sliders-horizontal"></i>
+            </button>
+          </h2>
+          <div class="row">
+            <label for="pose">Cliché</label
+            ><select id="pose"></select>
+          </div>
+          <div class="row">
+            <label for="quality">Rendu</label
+            ><select id="quality">
+              <option>Interactif</option>
+              <option>Natif</option>
+            </select>
+          </div>
+          <dl>
+            <div>
+              <dt>Altitude AGL</dt>
+              <dd id="aglText">55 m</dd>
+            </div>
+            <div>
+              <dt>Recouvrement</dt>
+              <dd id="overlapText">90 % / 90 %</dd>
+            </div>
+            <div>
+              <dt>Résolution d’export</dt>
+              <dd id="nativeText">5 280 × 3 956</dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
+      <div id="viewport">
+        <div id="stage"></div>
+        <nav class="floating" aria-label="Vues">
+          <button data-view="nadir" aria-pressed="true"><i data-lucide="scan"></i>Nadir</button>
+          <button data-view="oblique"><i data-lucide="box"></i>Orbite</button>
+          <button data-view="ground"><i data-lucide="person-standing"></i>Au sol</button>
+        </nav>
+        <div id="compass" title="Nord">
+          <span>N</span
+          ><svg width="34" height="34" viewBox="-17 -17 34 34">
+            <path fill="#fff" d="M0 -15 6 3 0 0 -6 3Z" />
+            <path fill="#a5b8b0" d="M0 15 6 4 0 1 -6 4Z" />
+          </svg>
+        </div>
+        <div id="scale">
+          <span>5 m</span>
+          <div></div>
+        </div>
+        <div id="tools" class="floating">
+          <button id="zoomin" title="Zoom avant" aria-label="Zoom avant">
+            <i data-lucide="plus"></i>
+          </button>
+          <button id="zoomout" title="Zoom arrière" aria-label="Zoom arrière">
+            <i data-lucide="minus"></i>
+          </button>
+          <button id="reset" title="Recentrer la vue" aria-label="Recentrer la vue">
+            <i data-lucide="locate-fixed"></i>
+          </button>
+          <button id="expand" title="Plein écran" aria-label="Plein écran">
+            <i data-lucide="maximize"></i>
+          </button>
+        </div>
+        <div id="loading" role="status">
+          <div class="spinner"></div>
+          <span>Génération du terrain…</span>
+        </div>
+        <button id="error" hidden></button>
+      </div>
+    </main>
+    <footer>
+      <span id="state">Initialisation</span>
+      <span><i data-lucide="scan"></i><b id="total">—</b> poquets</span>
+      <span id="stats"></span>
+      <div class="grow"></div>
+      <span id="coordinates"></span>
+      <span><i data-lucide="monitor"></i><b id="resolution">—</b></span>
+    </footer>
+    <dialog id="params">
+      <form id="form">
+        <h2>
+          <span></span
+          ><button type="button" class="icon close" aria-label="Fermer"><i data-lucide="x"></i></button>
+        </h2>
+        <div id="fields"></div>
+        <div class="actions">
+          <button type="button" class="close">Annuler</button
+          ><button class="primary" type="submit">Appliquer</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="instructions">
+      <h2>
+        Navigation<button class="close icon" aria-label="Fermer"><i data-lucide="x"></i></button>
+      </h2>
+      <p>
+        Glissez pour tourner autour du terrain. Utilisez le bouton droit pour déplacer la vue et la
+        molette pour zoomer.
+      </p>
+      <p>
+        Les touches <b>W A S D</b> ou <b>Z Q S D</b> déplacent la caméra. <b>R</b> monte et
+        <b>F</b> descend. La touche <b>1</b> revient au cliché sélectionné et <b>2</b> ouvre la vue
+        rapprochée.
+      </p>
+      <p>
+        Le mode natif affiche le cadre complet du capteur. Les acquisitions utilisent toujours les poses
+        enregistrées du vol, à leur résolution native. Les calques de contrôle restent exclus des
+        exports.
+      </p>
+      <p>
+        Réglez la focale et le recouvrement dans les paramètres d’acquisition. Vous pouvez y importer un
+        fichier de poses.
+      </p>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

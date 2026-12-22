@@ -1,0 +1,33 @@
+{
+  "name": "poquet-world",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "tsx --test tests/*.test.ts",
+    "inspect": "node scripts/inspect.mjs",
+    "batch": "node scripts/batch.mjs",
+    "glb": "node scripts/check-glb.mjs",
+    "roundtrip": "node scripts/roundtrip.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource/ibm-plex-mono": "^5.2.7",
+    "fflate": "0.8.2",
+    "lucide": "0.546.0",
+    "simplex-noise": "4.0.3",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.8",
+    "@types/three": "0.180.0",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright-core": "1.66.1",
+    "prettier": "3.6.2",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

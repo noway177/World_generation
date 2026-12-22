@@ -1,0 +1,122 @@
+{
+  "burned_ground_01_Diffuse.jpg": {
+    "size": 4127752,
+    "md5": "4a7e6f863ebfa0dde4386c45a97a09ac",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/burned_ground_01/burned_ground_01_diff_2k.jpg"
+  },
+  "burned_ground_01_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/burned_ground_01/burned_ground_01_nor_gl_2k.jpg",
+    "size": 1433507,
+    "md5": "3154c4a41c597512f5af447747d0be2a"
+  },
+  "burned_ground_01_arm.jpg": {
+    "size": 227733,
+    "md5": "f51eef8d020edfd26b85dea6928a3fcb",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/burned_ground_01/burned_ground_01_arm_1k.jpg"
+  },
+  "burned_ground_01_Displacement.jpg": {
+    "size": 220448,
+    "md5": "7875b1574460b1ae7f1d6099b1adb281",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/burned_ground_01/burned_ground_01_disp_1k.jpg"
+  },
+  "brown_mud_rocks_01_Diffuse.jpg": {
+    "size": 3144138,
+    "md5": "3c7428ffc65d46762cb0975d6cf7bdfc",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_rocks_01/brown_mud_rocks_01_diff_2k.jpg"
+  },
+  "brown_mud_rocks_01_nor_gl.jpg": {
+    "size": 4213708,
+    "md5": "13a3265c7953e93cd964dd7c3215505e",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_rocks_01/brown_mud_rocks_01_nor_gl_2k.jpg"
+  },
+  "brown_mud_rocks_01_arm.jpg": {
+    "size": 514636,
+    "md5": "05bdb8c8ebb8e53e09a1207b48fc0abf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_rocks_01/brown_mud_rocks_01_arm_1k.jpg"
+  },
+  "brown_mud_rocks_01_Displacement.jpg": {
+    "size": 235490,
+    "md5": "b8a0dddd2380562d57917c3249fbac15",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_rocks_01/brown_mud_rocks_01_disp_1k.jpg"
+  },
+  "forest_ground_04_Diffuse.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_04/forest_ground_04_diff_2k.jpg",
+    "size": 4529321,
+    "md5": "f6ce9c8af4316c2627a4b3fbab8ad944"
+  },
+  "forest_ground_04_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_04/forest_ground_04_nor_gl_2k.jpg",
+    "size": 5288849,
+    "md5": "5fa9256955e7bfa40a0269b4965ce646"
+  },
+  "forest_ground_04_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_arm_1k.jpg",
+    "size": 882694,
+    "md5": "3fbb079d961f59b8fac7ec4f6dab9f20"
+  },
+  "forest_ground_04_Displacement.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_disp_1k.jpg",
+    "size": 223545,
+    "md5": "bc4bc69e809d50f2a662f5a48bd2a2aa"
+  },
+  "leafy_grass_Diffuse.jpg": {
+    "size": 4766204,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_diff_2k.jpg",
+    "md5": "8014f4dace676a62ed71b3dd76119dae"
+  },
+  "leafy_grass_nor_gl.jpg": {
+    "size": 6047262,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_nor_gl_2k.jpg",
+    "md5": "ea5e91abe01dc5e5d7028c68c3bc9194"
+  },
+  "leafy_grass_arm.jpg": {
+    "size": 1010081,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_arm_1k.jpg",
+    "md5": "44fb4e40ef0f3425a7d1a14bc328e4d8"
+  },
+  "leafy_grass_Displacement.jpg": {
+    "size": 742755,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_disp_1k.jpg",
+    "md5": "df6cb89fb7072d00f2de804bf9e4584d"
+  },
+  "bark_brown_02_Diffuse.jpg": {
+    "size": 2356592,
+    "md5": "11a2a6039bb5b93f12dcf1689838545b",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_diff_2k.jpg"
+  },
+  "bark_brown_02_nor_gl.jpg": {
+    "size": 3707907,
+    "md5": "39db6c4574fb58de1ad164442e9d6287",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_nor_gl_2k.jpg"
+  },
+  "bark_brown_02_arm.jpg": {
+    "size": 232742,
+    "md5": "6a566390a8930454c9ad4056273b08fb",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_arm_1k.jpg"
+  },
+  "bark_brown_02_Displacement.jpg": {
+    "size": 176442,
+    "md5": "88dbb65ff3ade168ab5bea53b035cf82",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_disp_1k.jpg"
+  },
+  "rock_ground_02_Diffuse.jpg": {
+    "size": 3469687,
+    "md5": "f36c1afc75b856f80d85732c2ba03da1",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_ground_02/rock_ground_02_diff_2k.jpg"
+  },
+  "rock_ground_02_nor_gl.jpg": {
+    "size": 5566160,
+    "md5": "b13cc1a4096902d10c173b4302abd1dc",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_ground_02/rock_ground_02_nor_gl_2k.jpg"
+  },
+  "rock_ground_02_arm.jpg": {
+    "size": 335500,
+    "md5": "f00a928ac93cda266bac8596795b523b",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_ground_02/rock_ground_02_arm_1k.jpg"
+  },
+  "rock_ground_02_Displacement.jpg": {
+    "size": 320770,
+    "md5": "dfe8c807a08ef368c4637a71ebab779e",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_ground_02/rock_ground_02_disp_1k.jpg"
+  }
+}

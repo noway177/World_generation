@@ -1,0 +1,9 @@
+{
+  "output": "exports",
+  "scenes": [
+    { "seed": 123, "season": "mai", "count": 25 },
+    { "seed": 896, "season": "août", "age": 27, "paths": 4 }
+  ],
+  "flight": { "agl": 55, "along": 0.9, "across": 0.9, "lines": 2, "shots": 2 },
+  "mesh": false
+}
