@@ -1,7 +1,7 @@
 # Poquet — Simulateur forestier 3D
 
 <a href="docs/media/survol-foret.mp4">
-  <img src="docs/media/survol-apercu.webp" alt="Survol d’une coupe boréale synthétique, puis descente entre les jeunes arbres" width="100%">
+  <img src="docs/media/survol-apercu.webp" alt="Survol à 55 m, arrêt pour le tracé des contours des poquets, puis descente dans la végétation" width="100%">
 </a>
 
 [**Voir le vol en MP4**](docs/media/survol-foret.mp4) · [Lire le prompt initial](prompt.md) · [Comprendre la génération](docs/methodes.md)
@@ -10,7 +10,9 @@
 
 Ce prototype a été développé avec Codex à partir d’un **prompt de recherche initial**, puis affiné par comparaison avec des acquisitions de drone. L’objectif est de générer des scènes forestières scarifiées et des données annotées pour la **segmentation d’instances de poquets en multivue**. Un poquet est une petite parcelle de sol travaillée superficiellement avant la régénération forestière.
 
-Le pilote génère 30 poquets dans une parcelle de 80 × 80 m. Chaque instance conserve le même identifiant quand le drone change de position. La vidéo présente un trajet de démonstration dans la scène Three.js. Les acquisitions scientifiques du pilote sont trois vues verticales à 55 m du sol.
+Le pilote génère 30 poquets dans une parcelle de 80 × 80 m. Chaque instance conserve le même identifiant quand le drone change de position. Les acquisitions scientifiques du pilote sont trois vues verticales à 55 m du sol.
+
+La vidéo présente une scène de septembre en mode **Détaillé**. Le drone avance à 55 m du sol, s’immobilise pendant que les contours des poquets se dessinent, puis descend dans la végétation après leur effacement.
 
 ## Acquisitions du vol pilote
 
