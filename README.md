@@ -12,7 +12,7 @@ Ce prototype a été développé avec Codex à partir d’un **prompt de recherc
 
 Le pilote génère 30 poquets dans une parcelle de 80 × 80 m. Chaque instance conserve le même identifiant quand le drone change de position. Le pilote capture trois vues verticales à altitude fixe. Le drone démarre à 55 m au-dessus du sol et garde cette altitude quand le relief change.
 
-La vidéo présente une scène de septembre en mode **Détaillé**. Les contours des poquets apparaissent puis s’effacent pendant le survol. Le drone descend ensuite dans la végétation et poursuit son vol en ligne droite près du sol.
+La vidéo présente une scène de septembre en mode **Détaillé**. Les contours turquoise se dessinent pendant le survol et restent visibles tant que les poquets sont dans le cadre. Le drone descend ensuite dans la végétation et poursuit son vol en ligne droite près du sol.
 
 ## Acquisitions du vol pilote
 
