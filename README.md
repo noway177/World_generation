@@ -12,7 +12,7 @@ Ce projet génère un **monde forestier en 3D** avec terrain, végétation, reli
 
 Le monde généré permet de simuler des vols de drone et de produire rapidement des données synthétiques annotées. Chaque scène existe réellement en trois dimensions et peut être observée depuis plusieurs positions. Les vues peuvent donc couvrir le même terrain sous différents angles et conserver les identifiants des poquets d’une vue à l’autre. Les sorties comprennent les images RGB, la profondeur, les masques visibles et amodaux ainsi que les identifiants d’instances.
 
-Le projet a été créé avec **Codex et GPT‑6.3 Astra**, en mode de raisonnement **Ultra**. Le prototype initial a été publié en environ **40 minutes**. Le nombre de tokens de la conversation n’est pas disponible dans l’historique consulté. Le générateur et le rendu sont écrits en **TypeScript** et s’appuient sur **Three.js** pour l’affichage 3D, avec **WebGL2** et **Vite**.
+Le projet a été créé avec **Codex et GPT‑6.3 Astra**, en mode de raisonnement **Ultra**. Le prototype initial a été publié en environ **40 minutes**. Le générateur et le rendu sont écrits en **TypeScript** et s’appuient sur **Three.js** pour l’affichage 3D, avec **WebGL2** et **Vite**.
 
 ## Images simulées et masques associés
 
