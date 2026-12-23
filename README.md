@@ -8,15 +8,15 @@
 
 ## Objectif
 
-Ce prototype a été développé avec Codex à partir d’un **prompt de recherche initial**, puis affiné par comparaison avec des acquisitions de drone. L’objectif est de générer des scènes forestières scarifiées et des données annotées pour la **segmentation d’instances de poquets en multivue**. Un poquet est une petite parcelle de sol travaillée superficiellement avant la régénération forestière.
+Ce projet génère un **monde forestier en 3D** avec terrain, végétation, relief, souches, roches et poquets. Un poquet est une petite parcelle de sol travaillée superficiellement avant la régénération forestière.
 
-Le pilote génère 30 poquets dans une parcelle de 80 × 80 m. Chaque instance conserve le même identifiant quand le drone change de position. Le pilote capture trois vues verticales à altitude fixe. Le drone démarre à 55 m au-dessus du sol et garde cette altitude quand le relief change.
+Le monde généré permet de simuler des vols de drone et de produire rapidement des données synthétiques annotées. Chaque scène existe réellement en trois dimensions et peut être observée depuis plusieurs positions. Les vues peuvent donc couvrir le même terrain sous différents angles et conserver les identifiants des poquets d’une vue à l’autre. Les sorties comprennent les images RGB, la profondeur, les masques visibles et amodaux ainsi que les identifiants d’instances.
 
-La vidéo présente une scène de septembre en mode **Détaillé**. Les contours turquoise se dessinent pendant le survol et restent visibles tant que les poquets sont dans le cadre. Le drone descend ensuite dans la végétation et poursuit son vol en ligne droite près du sol.
+Le générateur et le rendu sont écrits en **TypeScript** et s’appuient sur **Three.js** pour l’affichage 3D, avec **WebGL2** et **Vite**.
 
-## Acquisitions du vol pilote
+## Images simulées et masques associés
 
-Trois vues nadirales du même monde. À gauche, le rendu RGB. À droite, le masque amodal qui montre la surface complète des poquets, y compris sous la végétation.
+Résultats de simulation d’une prise de vue par drone et masque associé. L’image RGB apparaît à gauche. Le masque amodal à droite indique l’étendue complète des poquets, y compris sous la végétation.
 
 <img src="docs/media/vue-01-rgb-amodal.png" alt="Vue 1, image RGB à gauche et masque amodal à droite" width="100%">
 
