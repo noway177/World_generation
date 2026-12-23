@@ -1,4 +1,4 @@
-# Poquet — Simulateur forestier 3D
+# Simulation 3D pour la segmentation sylvicole
 
 <a href="docs/media/survol-foret.mp4">
   <img src="docs/media/survol-apercu.webp" alt="Survol continu avec tracé des poquets, puis descente et travelling entre les arbustes" width="100%">
